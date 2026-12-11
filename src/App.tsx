@@ -47,6 +47,13 @@ export default function App() {
   const showSnow = isHolidaySeason();
   const snowDensity = window.innerWidth < 768 ? 0.4 : 1;
 
+  // Clear unwanted initial hashes (like #about) on first load, except for extended view
+  useEffect(() => {
+    if (window.location.hash && window.location.hash !== '#services-extended') {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
+
   // Sync hash routing so #services-extended opens the page directly
   useEffect(() => {
     const handleHash = () => {
@@ -63,6 +70,34 @@ export default function App() {
 
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
+  }, [currentView]);
+
+  // Dynamically update URL hash as user scrolls through sections
+  useEffect(() => {
+    if (currentView !== 'home') return;
+
+    const sections = document.querySelectorAll('section[id]');
+    
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            // Prevent writing #about into the URL if an about section exists or is triggered
+            if (id && id !== 'about' && window.location.hash !== `#${id}`) {
+              window.history.replaceState(null, '', `#${id}`);
+            }
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+
+    return () => {
+      sections.forEach((section) => observer.unobserve(section));
+    };
   }, [currentView]);
 
   const handleOpenTerminal = () => setTerminalOpen(true);
