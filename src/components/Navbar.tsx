@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Volume2, VolumeX, Menu, X, ArrowUpRight } from 'lucide-react';
 import { sound } from '../utils/audio.ts';
 import { DoomLogo } from './DoomLogo.tsx';
+import { ChristmasFrost } from './ChristmasFrost.tsx';
 
 interface NavbarProps {
   onOpenTerminal?: () => void;
@@ -25,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateHome }) => {
   // Intersection Observer to dynamically update URL hash as user scrolls through sections
   useEffect(() => {
     const sections = document.querySelectorAll('section[id], div[id]');
-    
+
     const observerCallback: IntersectionObserverCallback = (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -182,6 +183,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateHome }) => {
           </nav>
         </div>
       )}
+
+      {/* Christmas decoration (renders only in the holiday season) */}
+      <ChristmasFrost />
     </header>
   );
 };
