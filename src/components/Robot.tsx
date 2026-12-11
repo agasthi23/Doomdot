@@ -1,6 +1,7 @@
 import { Float, RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
+import { ChristmasHeadHat, ChristmasNeckScarf } from './ChristmasGear';
 import type { RefObject } from 'react';
 import { AdditiveBlending, MathUtils } from 'three';
 import type { Group, Mesh } from 'three';
@@ -214,8 +215,14 @@ export default function Robot({ mouse, brain }: { mouse: MouseRef; brain: RefObj
               depthWrite={false}
             />
           </mesh>
+          {/* [CHRISTMAS-DECOR START] */}
+          <ChristmasHeadHat />
+          {/* [CHRISTMAS-DECOR END] */}
         </group>
-
+{/* [CHRISTMAS-DECOR START] */}
+        <ChristmasNeckScarf brain={brain} />
+        {/* [CHRISTMAS-DECOR END] */}
+        
         <mesh position={[0, -0.25, 0]}>
           <capsuleGeometry args={[0.28, 0.35, 8, 16]} />
           <meshStandardMaterial {...white} />

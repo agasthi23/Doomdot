@@ -1,10 +1,13 @@
 import React from 'react';
+import { isHolidaySeason, XmasGlowDefs, XmasGradientDefs, SantaHat, XmasBulb } from './ChristmasLogo.tsx';
 
 interface DoomLogoProps {
   variant?: 'badge' | 'lockup' | 'icon' | 'emblem';
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   glow?: boolean;
+  /** Leave undefined to show the Christmas decoration automatically in the holiday season. true/false forces it on/off. */
+  christmas?: boolean;
 }
 
 export const DoomLogo: React.FC<DoomLogoProps> = ({
@@ -12,7 +15,10 @@ export const DoomLogo: React.FC<DoomLogoProps> = ({
   size = 'md',
   className = '',
   glow = true,
+  christmas,
 }) => {
+  const showXmas = christmas ?? isHolidaySeason();
+
   const iconPixelSizes = {
     xs: 24,
     sm: 32,
@@ -52,12 +58,18 @@ export const DoomLogo: React.FC<DoomLogoProps> = ({
           <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#FFFFFF" floodOpacity="0.8" />
         </filter>
 
+        {/* Christmas glow filter */}
+        <XmasGlowDefs uniqueId={uniqueId} />
+
         {/* Acid Cyber Lime Gradient */}
         <linearGradient id={`lime-grad-${uniqueId}`} x1="18%" y1="24%" x2="74%" y2="76%">
           <stop offset="0%" stopColor="#C9F94A" />
           <stop offset="50%" stopColor="#B4E834" />
           <stop offset="100%" stopColor="#96D01E" />
         </linearGradient>
+
+        {/* Christmas gradients */}
+        <XmasGradientDefs uniqueId={uniqueId} />
 
         {/* Grunge Speckle Pattern to simulate weathered distressed print */}
         <pattern id={`speckle-${uniqueId}`} width="20" height="20" patternUnits="userSpaceOnUse">
@@ -95,16 +107,26 @@ export const DoomLogo: React.FC<DoomLogoProps> = ({
       <path d="M 50 62 L 58 76" stroke="#050a02" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
       <path d="M 62 50 L 74 50" stroke="#050a02" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
 
-      {/* The White Dot (Completing "D." for DoomDot) */}
-      <circle
-        cx="84"
-        cy="68"
-        r="8.5"
-        fill="#FFFFFF"
-        filter={glow ? `url(#dot-glow-${uniqueId})` : undefined}
-      />
-      {/* Subtle speckle on the white dot */}
-      <circle cx="84" cy="68" r="8.5" fill={`url(#speckle-${uniqueId})`} opacity="0.5" />
+      {/* Christmas: Santa hat on the "D" emblem */}
+      {showXmas && <SantaHat uniqueId={uniqueId} />}
+
+      {/* The Dot: lime Christmas bulb in the holiday season, white dot otherwise */}
+      {showXmas ? (
+        <XmasBulb uniqueId={uniqueId} glow={glow} />
+      ) : (
+        <>
+          {/* The White Dot (Completing "D." for DoomDot) */}
+          <circle
+            cx="84"
+            cy="68"
+            r="8.5"
+            fill="#FFFFFF"
+            filter={glow ? `url(#dot-glow-${uniqueId})` : undefined}
+          />
+          {/* Subtle speckle on the white dot */}
+          <circle cx="84" cy="68" r="8.5" fill={`url(#speckle-${uniqueId})`} opacity="0.5" />
+        </>
+      )}
     </svg>
   );
 

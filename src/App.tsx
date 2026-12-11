@@ -19,6 +19,13 @@ import { StatsSection } from './components/StatsSection.tsx';
 import { TechStackShowcase } from './components/TechStackShowcase.tsx';
 import WhyChooseUs from './components/WhyChooseUs.tsx';
 import { ProjectsShowcase } from './components/ProjectsShowcase.tsx';
+import { SnowFall } from './components/SnowFall.tsx';
+
+// Christmas snow shows only in December and the first days of January
+const isHolidaySeason = () => {
+  const now = new Date();
+  return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 5);
+};
 
 export default function App() {
   const [currentView, setCurrentView] = useState<'home' | 'services-extended'>('home');
@@ -35,6 +42,10 @@ export default function App() {
     }
     return 'hidden';
   });
+
+  // Snow settings: lighter on mobile, and only after the intro has finished
+  const showSnow = isHolidaySeason();
+  const snowDensity = window.innerWidth < 768 ? 0.4 : 1;
 
   // Clear unwanted initial hashes (like #about) on first load, except for extended view
   useEffect(() => {
@@ -145,6 +156,7 @@ export default function App() {
   if (currentView === 'services-extended') {
     return (
       <div className="min-h-screen bg-[#050607] text-[#ffffff] selection:bg-[#B8E351] selection:text-black relative">
+        {showSnow && <SnowFall density={snowDensity} />}
         <ExtendedServicesPage
           initialServiceId={selectedServiceId}
           onBackToHome={handleBackToHome}
@@ -162,6 +174,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#050607] text-[#ffffff] selection:bg-[#B8E351] selection:text-black relative">
+      {showSnow && (skipIntro || stage === 'free') && <SnowFall density={snowDensity} topOffset={64} />}
       {!skipIntro && (
         <DotIntro
           onCrack={handleCrack}
